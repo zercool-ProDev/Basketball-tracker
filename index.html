@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Court Vision — Shooting Trainer</title>
+<style>
+:root{
+  --bg:#0c0c10;--s1:#141418;--s2:#1c1c22;--s3:#242430;
+  --b1:rgba(255,255,255,.06);--b2:rgba(255,255,255,.1);
+  --t1:#f0f0f8;--t2:#9090a8;--t3:#555568;
+  --acc:#f59e0b;--acc2:#f97316;
+  --green:#22c55e;--red:#ef4444;--blue:#3b82f6;--purple:#a78bfa;--cyan:#22d3ee;
+  --r:14px;--rsm:8px;--safe:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--t1);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;overflow-x:hidden;}
+body{padding-bottom:calc(68px + var(--safe));}
+
+/* ── NAV ── */
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--s1);border-top:1px solid var(--b1);display:flex;padding-bottom:var(--safe);z-index:100;}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;border:none;background:transparent;color:var(--t3);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;transition:color .15s;}
+.nb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.nb.on{color:var(--acc);}
+
+/* ── TOPBAR ── */
+.topbar{position:sticky;top:0;z-index:50;background:var(--s1);border-bottom:1px solid var(--b1);padding:14px 16px 10px;}
+.topbar-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.app-name{font-size:16px;font-weight:700;letter-spacing:-.3px;}
+.lv-pill{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);color:var(--acc);font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;}
+.lv-bar-bg{height:3px;background:var(--b1);border-radius:2px;overflow:hidden;}
+.lv-bar-fill{height:3px;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:2px;width:0%;transition:width .5s;}
+
+/* ── PAGES ── */
+.page{display:none;padding:16px 16px 8px;animation:fadeIn .2s ease;}
+.page.on{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:16px;margin-bottom:12px;}
+.card-accent{border-left:3px solid var(--acc);}
+.card-green{border-left:3px solid var(--green);}
+.card-red{border-left:3px solid var(--red);}
+.card-blue{border-left:3px solid var(--blue);}
+.card-purple{border-left:3px solid var(--purple);}
+.section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin-bottom:10px;}
+.card-title{font-size:15px;font-weight:700;margin-bottom:3px;}
+.card-sub{font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:12px;}
+
+/* ── DASHBOARD STATS ── */
+.dash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px;}
+.dash-stat{background:var(--s2);border-radius:var(--r);padding:14px;text-align:center;}
+.dash-val{font-size:22px;font-weight:700;margin-bottom:2px;}
+.dash-lbl{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;}
+.phase-card-big{background:linear-gradient(135deg,var(--s2),var(--s1));border:1px solid var(--b2);border-radius:var(--r);padding:18px;margin-bottom:12px;position:relative;overflow:hidden;}
+.phase-num{font-size:48px;font-weight:800;position:absolute;right:16px;top:8px;opacity:.08;}
+.phase-name-big{font-size:18px;font-weight:700;margin-bottom:2px;}
+.phase-weeks{font-size:12px;color:var(--t2);margin-bottom:10px;}
+.phase-goal{font-size:13px;color:var(--t2);line-height:1.5;}
+.phase-pass-req{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.15);border-radius:var(--rsm);padding:10px 12px;margin-top:12px;font-size:12px;color:var(--acc);line-height:1.5;}
+.quick-log-btn{width:100%;padding:15px;border:none;border-radius:var(--r);background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:12px;letter-spacing:-.2px;}
+.quick-log-btn:active{opacity:.85;}
+.streak-row{display:flex;align-items:center;gap:8px;background:var(--s2);border-radius:var(--rsm);padding:12px;margin-bottom:12px;}
+.streak-fire{font-size:24px;}
+.streak-count{font-size:18px;font-weight:700;color:var(--acc);}
+.streak-lbl{font-size:12px;color:var(--t2);}
+.recent-mini{background:var(--s2);border-radius:var(--r);padding:14px;margin-bottom:12px;}
+.mini-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--b1);}
+.mini-row:last-child{border-bottom:none;padding-bottom:0;}
+.mini-lbl{font-size:12px;color:var(--t2);}
+.mini-val{font-size:13px;font-weight:600;}
+
+/* ── LOG FORM ── */
+input[type=date],select{background:var(--s2);border:1px solid var(--b2);border-radius:var(--rsm);color:var(--t1);font-size:13px;padding:10px 12px;width:100%;font-family:inherit;outline:none;margin-bottom:10px;-webkit-appearance:none;appearance:none;}
+input[type=date]:focus,select:focus{border-color:var(--acc);}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239090a8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+.irow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--b1);}
+.irow:last-of-type{border-bottom:none;}
+.ilbl{font-size:13px;color:var(--t1);flex:1;line-height:1.3;}
+.isub{font-size:11px;color:var(--t2);display:block;margin-top:2px;}
+.ctr{display:flex;align-items:center;gap:10px;}
+.cb{width:34px;height:34px;border-radius:50%;border:1px solid var(--b2);background:var(--s3);color:var(--t1);font-size:18px;font-weight:400;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.cb:active{background:var(--b2);}
+.cv{font-size:16px;font-weight:700;min-width:28px;text-align:center;color:var(--t1);}
+.cmx{font-size:11px;color:var(--t3);}
+.tog{display:flex;gap:8px;width:180px;}
+.tbtn{flex:1;padding:8px;border-radius:var(--rsm);border:1px solid var(--b2);background:var(--s3);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;text-align:center;}
+.tbtn.tw{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.35);color:var(--green);}
+.tbtn.tl{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.35);color:var(--red);}
+.feel-row{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;}
+.fb{width:36px;height:36px;border-radius:var(--rsm);border:1px solid var(--b1);background:var(--s2);color:var(--t3);font-size:12px;font-weight:600;cursor:pointer;}
+.fb.on{background:rgba(245,158,11,.2);border-color:rgba(245,158,11,.4);color:var(--acc);}
+textarea{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rsm);color:var(--t1);font-size:13px;padding:10px 12px;width:100%;font-family:inherit;resize:none;outline:none;margin-top:8px;line-height:1.5;}
+textarea:focus{border-color:var(--acc);}
+textarea::placeholder{color:var(--t3);}
+.save-btn{width:100%;padding:15px;border:none;border-radius:var(--r);background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;}
+.save-btn:active{opacity:.85;}
+.save-btn.done{background:linear-gradient(135deg,#22c55e,#16a34a);}
+.drill-group-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--acc);margin:14px 0 2px;padding-bottom:4px;border-bottom:1px solid rgba(245,158,11,.15);}
+
+/* ── HISTORY ── */
+.hi{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:14px;margin-bottom:10px;}
+.hi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.hi-left .snum{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);}
+.hi-left .sdate{font-size:14px;font-weight:700;margin:2px 0;}
+.hi-left .stime{font-size:11px;color:var(--t2);}
+.ph-badge{font-size:10px;padding:3px 8px;border-radius:12px;font-weight:700;border:1px solid;}
+.del-btn{background:none;border:none;color:var(--t3);cursor:pointer;padding:4px;font-size:16px;}
+.del-btn:active{color:var(--red);}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.sb{background:var(--s2);border-radius:var(--rsm);padding:7px 4px;text-align:center;}
+.sv{font-size:14px;font-weight:700;}
+.sl{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;margin-top:1px;}
+.hi-btp{font-size:12px;color:var(--t2);margin-top:8px;}
+.hi-note{font-size:12px;color:var(--t2);margin-top:6px;font-style:italic;line-height:1.4;}
+
+/* ── PROGRESS ── */
+.prog-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.ps{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:12px;text-align:center;}
+.pv{font-size:20px;font-weight:700;margin-bottom:2px;}
+.pl{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;}
+.chart-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin:14px 0 8px;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.bd{font-size:10px;color:var(--t2);min-width:44px;}
+.bbg{flex:1;height:10px;background:var(--s2);border-radius:5px;overflow:hidden;}
+.bfill{height:10px;border-radius:5px;}
+.bval{font-size:10px;font-weight:700;min-width:28px;text-align:right;}
+.phase-prog-list{margin-bottom:12px;}
+.pp-row{display:flex;align-items:center;gap:10px;padding:10px;background:var(--s2);border-radius:var(--rsm);margin-bottom:6px;}
+.pp-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.pp-name{font-size:13px;font-weight:600;flex:1;}
+.pp-count{font-size:11px;color:var(--t2);}
+.pp-done{font-size:11px;color:var(--green);font-weight:600;}
+
+/* ── COACH ── */
+.coach-hero{background:var(--s2);border-radius:var(--r);padding:18px;margin-bottom:12px;text-align:center;}
+.coach-icon{font-size:40px;margin-bottom:8px;}
+.coach-title{font-size:16px;font-weight:700;margin-bottom:4px;}
+.coach-sub{font-size:13px;color:var(--t2);line-height:1.5;}
+.diag-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;}
+.diag-btn{background:var(--s2);border:1px solid var(--b2);border-radius:var(--r);padding:14px 10px;text-align:center;cursor:pointer;transition:border-color .15s;border:none;}
+.diag-btn:active{background:var(--s3);}
+.diag-icon{font-size:24px;margin-bottom:6px;display:block;}
+.diag-label{font-size:12px;font-weight:600;color:var(--t1);line-height:1.3;}
+.tip-panel{display:none;background:var(--s1);border:1px solid var(--b2);border-radius:var(--r);padding:16px;margin-bottom:12px;}
+.tip-panel.on{display:block;animation:fadeIn .2s ease;}
+.tip-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.tip-title{font-size:15px;font-weight:700;}
+.tip-close{margin-left:auto;background:none;border:none;color:var(--t2);font-size:18px;cursor:pointer;}
+.tip-item{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start;}
+.tip-num{width:22px;height:22px;border-radius:50%;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.25);color:var(--acc);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.tip-text{font-size:13px;color:var(--t1);line-height:1.55;}
+.tip-text strong{color:var(--acc);font-weight:600;}
+.form-key{background:var(--s2);border-radius:var(--rsm);padding:12px;margin-bottom:8px;}
+.fk-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;cursor:pointer;}
+.fk-icon{font-size:16px;width:28px;text-align:center;}
+.fk-title{font-size:13px;font-weight:600;}
+.fk-arrow{margin-left:auto;color:var(--t3);font-size:12px;transition:transform .2s;}
+.fk-arrow.open{transform:rotate(90deg);}
+.fk-body{font-size:12px;color:var(--t2);line-height:1.6;margin-top:8px;display:none;padding-top:8px;border-top:1px solid var(--b1);}
+.fk-body.open{display:block;}
+.smart-tip{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.15);border-radius:var(--r);padding:14px;margin-bottom:12px;}
+.smart-tip-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);margin-bottom:6px;}
+.smart-tip-body{font-size:13px;color:var(--t1);line-height:1.6;}
+.tab-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;}
+.tab-row::-webkit-scrollbar{display:none;}
+.chtab{padding:7px 14px;border-radius:20px;border:1px solid var(--b2);background:transparent;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.chtab.on{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.3);color:var(--acc);}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:999;white-space:nowrap;}
+.toast.show{opacity:1;}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:40px 20px;color:var(--t2);}
+.empty-icon{font-size:42px;margin-bottom:12px;}
+.empty-title{font-size:15px;font-weight:700;color:var(--t1);margin-bottom:4px;}
+
+/* ── PHASE COLORS ── */
+.phase-1{color:#22c55e;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08);}
+.phase-2{color:#22d3ee;border-color:rgba(34,211,238,.3);background:rgba(34,211,238,.08);}
+.phase-3{color:var(--acc);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.08);}
+.phase-4{color:var(--purple);border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.08);}
+.phase-5{color:var(--red);border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.08);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-row">
+    <div class="app-name">🏀 Court Vision</div>
+    <div class="lv-pill" id="lv-pill">Level 4.5</div>
+  </div>
+  <div class="lv-bar-bg"><div class="lv-bar-fill" id="lv-fill"></div></div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div class="page on" id="page-dash">
+  <button class="quick-log-btn" onclick="goPage('log')">+ Log Today's Session</button>
+
+  <div class="phase-card-big" id="dash-phase-card">
+    <div class="section-label">Current Phase</div>
+    <div class="phase-num" id="dp-num">1</div>
+    <div class="phase-name-big" id="dp-name">Foundation</div>
+    <div class="phase-weeks" id="dp-weeks">Weeks 1–3</div>
+    <div class="phase-goal" id="dp-goal">Lock in form mechanics until they are automatic.</div>
+    <div class="phase-pass-req" id="dp-pass">Pass requirement: 6/10 FT consistently + 7/10 from each elbow over 3 sessions in a row</div>
+  </div>
+
+  <div class="dash-grid" id="dash-grid">
+    <div class="dash-stat"><div class="dash-val" id="d-total" style="color:var(--acc)">0</div><div class="dash-lbl">Sessions</div></div>
+    <div class="dash-stat"><div class="dash-val" id="d-streak" style="color:var(--acc2)">0🔥</div><div class="dash-lbl">Day streak</div></div>
+    <div class="dash-stat"><div class="dash-val" id="d-ft-avg" style="color:var(--green)">—</div><div class="dash-lbl">Avg FT open</div></div>
+    <div class="dash-stat"><div class="dash-val" id="d-feel-avg" style="color:var(--purple)">—</div><div class="dash-lbl">Avg form feel</div></div>
+  </div>
+
+  <div class="recent-mini" id="dash-recent-wrap" style="display:none;">
+    <div class="section-label">Last session</div>
+    <div id="dash-recent-inner"></div>
+  </div>
+
+  <div class="card card-accent">
+    <div class="section-label">20-minute session structure</div>
+    <div class="mini-row"><span class="mini-lbl">0:00 – 2:00</span><span class="mini-val">Form shots (1 hand, 3–5 ft)</span></div>
+    <div class="mini-row"><span class="mini-lbl">2:00 – 4:00</span><span class="mini-val">Opening free throws (10)</span></div>
+    <div class="mini-row"><span class="mini-lbl">4:00 – 9:00</span><span class="mini-val">Phase drill 1</span></div>
+    <div class="mini-row"><span class="mini-lbl">9:00 – 14:00</span><span class="mini-val">Phase drill 2</span></div>
+    <div class="mini-row"><span class="mini-lbl">14:00 – 18:00</span><span class="mini-val">Beat The Pro</span></div>
+    <div class="mini-row"><span class="mini-lbl">18:00 – 20:00</span><span class="mini-val">Closing free throws (10)</span></div>
+  </div>
+</div>
+
+<!-- ══ LOG ══ -->
+<div class="page" id="page-log">
+  <div class="card">
+    <div class="section-label">Session info</div>
+    <label style="font-size:11px;color:var(--t2);display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Date</label>
+    <input type="date" id="log-date">
+    <label style="font-size:11px;color:var(--t2);display:block;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Phase</label>
+    <select id="log-phase" onchange="renderDrills()">
+      <option value="1">Phase 1 — Foundation (Weeks 1–3)</option>
+      <option value="2">Phase 2 — Mid Range (Weeks 4–6)</option>
+      <option value="3">Phase 3 — Three Point (Weeks 7–10)</option>
+      <option value="4">Phase 4 — Game Speed (Weeks 11–14)</option>
+      <option value="5">Phase 5 — Steph Territory (Weeks 15+)</option>
+    </select>
+  </div>
+
+  <div id="drill-area"></div>
+
+  <div class="card">
+    <div class="section-label">Form feel & notes</div>
+    <div class="card-sub">How controlled did your mechanics feel?</div>
+    <div class="feel-row" id="feel-row">
+      <button class="fb" onclick="setFeel(1)">1</button><button class="fb" onclick="setFeel(2)">2</button>
+      <button class="fb" onclick="setFeel(3)">3</button><button class="fb" onclick="setFeel(4)">4</button>
+      <button class="fb" onclick="setFeel(5)">5</button><button class="fb" onclick="setFeel(6)">6</button>
+      <button class="fb" onclick="setFeel(7)">7</button><button class="fb" onclick="setFeel(8)">8</button>
+      <button class="fb" onclick="setFeel(9)">9</button><button class="fb" onclick="setFeel(10)">10</button>
+    </div>
+    <textarea id="log-notes" rows="2" placeholder="What clicked? What to fix next session..."></textarea>
+  </div>
+
+  <button class="save-btn" id="save-btn" onclick="saveSession()">Save Session</button>
+  <div style="height:8px;"></div>
+</div>
+
+<!-- ══ HISTORY ══ -->
+<div class="page" id="page-hist">
+  <div id="hist-body"></div>
+</div>
+
+<!-- ══ PROGRESS ══ -->
+<div class="page" id="page-prog">
+  <div class="prog-stats" id="prog-stats"></div>
+  <div class="section-label">Sessions per phase</div>
+  <div class="phase-prog-list" id="phase-prog"></div>
+  <div class="chart-head">Free throw open</div>
+  <div id="chart-fto"></div>
+  <div class="chart-head">Free throw close</div>
+  <div id="chart-ftc"></div>
+  <div class="chart-head">Form feel</div>
+  <div id="chart-feel"></div>
+</div>
+
+<!-- ══ COACH ══ -->
+<div class="page" id="page-coach">
+  <div class="coach-hero">
+    <div class="coach-icon">🏆</div>
+    <div class="coach-title">Coach Corner</div>
+    <div class="coach-sub">Tap what's going wrong and get the fix. Or browse form fundamentals below.</div>
+  </div>
+
+  <div id="smart-tip-box"></div>
+
+  <div class="section-label">What's off today?</div>
+  <div class="diag-grid">
+    <button class="diag-btn" onclick="showTip('short')"><span class="diag-icon">📉</span><span class="diag-label">Shots falling short</span></button>
+    <button class="diag-btn" onclick="showTip('left-right')"><span class="diag-icon">↔️</span><span class="diag-label">Missing left or right</span></button>
+    <button class="diag-btn" onclick="showTip('ft-bad')"><span class="diag-icon">🎯</span><span class="diag-label">Free throws are off</span></button>
+    <button class="diag-btn" onclick="showTip('flat')"><span class="diag-icon">🏹</span><span class="diag-label">No arc on my shot</span></button>
+    <button class="diag-btn" onclick="showTip('choppy')"><span class="diag-icon">⚙️</span><span class="diag-label">Form feels choppy</span></button>
+    <button class="diag-btn" onclick="showTip('mental')"><span class="diag-icon">🧠</span><span class="diag-label">Nothing going in today</span></button>
+    <button class="diag-btn" onclick="showTip('elbows-off')"><span class="diag-icon">💪</span><span class="diag-label">Missing elbow shots</span></button>
+    <button class="diag-btn" onclick="showTip('three-short')"><span class="diag-icon">🌐</span><span class="diag-label">Can't reach the three</span></button>
+  </div>
+
+  <div class="tip-panel" id="tip-panel">
+    <div class="tip-head">
+      <span id="tip-panel-icon" style="font-size:20px;"></span>
+      <span class="tip-title" id="tip-panel-title"></span>
+      <button class="tip-close" onclick="closeTip()">✕</button>
+    </div>
+    <div id="tip-panel-body"></div>
+  </div>
+
+  <div class="section-label" style="margin-top:4px;">Phase coaching notes</div>
+  <div class="tab-row" id="coach-phase-tabs">
+    <button class="chtab on" onclick="showPhaseNotes(1,this)">P1</button>
+    <button class="chtab" onclick="showPhaseNotes(2,this)">P2</button>
+    <button class="chtab" onclick="showPhaseNotes(3,this)">P3</button>
+    <button class="chtab" onclick="showPhaseNotes(4,this)">P4</button>
+    <button class="chtab" onclick="showPhaseNotes(5,this)">P5</button>
+  </div>
+  <div class="card" id="phase-notes-card"></div>
+
+  <div class="section-label" style="margin-top:4px;">Form fundamentals</div>
+  <div id="form-keys"></div>
+
+  <div style="height:8px;"></div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav class="nav">
+  <button class="nb on" id="nb-dash" onclick="goPage('dash')">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+  </button>
+  <button class="nb" id="nb-log" onclick="goPage('log')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Log
+  </button>
+  <button class="nb" id="nb-hist" onclick="goPage('hist')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>History
+  </button>
+  <button class="nb" id="nb-prog" onclick="goPage('prog')">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Progress
+  </button>
+  <button class="nb" id="nb-coach" onclick="goPage('coach')">
+    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Coach
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ DATA ══════════════════════════════════════════════════════
+const KEY='cv_sessions_v1';
+let S=[];
+let feelV=0, btpV='';
+const vl={};
+
+function load(){try{const d=localStorage.getItem(KEY);if(d)S=JSON.parse(d);}catch(e){S=[];}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+// ══ PHASES ════════════════════════════════════════════════════
+const PHASES={
+  1:{name:'Foundation',weeks:'Weeks 1–3',color:'#22c55e',
+    goal:'Lock in form mechanics until they are automatic. Every rep holds the follow-through.',
+    pass:'6/10 FT consistently + 7/10 from each elbow over 3 sessions in a row',
+    groups:[
+      {label:'🟢 Opening free throws',drills:[
+        {id:'ft_open',l:'Makes',sub:'10 shots — same routine every time',max:10}
+      ]},
+      {label:'🔵 Form shots',drills:[
+        {id:'form_shots',l:'One-hand form shots',sub:'3–5 ft · no jump · 20 reps · hold every follow-through',max:20}
+      ]},
+      {label:'🔵 Elbow drill',drills:[
+        {id:'elbow_l',l:'Left elbow makes',sub:'10 shots · square your feet every rep',max:10},
+        {id:'elbow_r',l:'Right elbow makes',sub:'10 shots · square your feet every rep',max:10}
+      ]},
+      {label:'🔴 Beat the pro',drills:[
+        {id:'btp',l:'Result',type:'btp'},
+        {id:'btp_score',l:'Your score',sub:'How many before game ended',max:11}
+      ]},
+      {label:'⭐ Closing free throws',drills:[
+        {id:'ft_close',l:'Makes',sub:'10 shots while slightly tired — 4th quarter test',max:10}
+      ]}
+    ],
+    notes:[
+      {t:'Why this phase exists',b:'You cannot shoot accurately from distance if your form isn\'t automatic from 5 feet. This phase builds the blueprint every other phase runs on. Do not rush it.'},
+      {t:'The elbow rule',b:'Both elbows at 7/10 over 3 sessions before advancing. One good day doesn\'t count. Three consistent days proves the form is locked.'},
+      {t:'Form shots coaching point',b:'One hand only. No jump. At 3 feet from the basket. If you can\'t make 18/20 here your form has a flaw — find it before moving further out.'},
+      {t:'Beat The Pro setup for Phase 1',b:'Shoot from the elbow spots. Pro starts at 7. You need 11. Missing two in a row and the Pro is already threatening you — that pressure is the whole point.'}
+    ]
+  },
+  2:{name:'Mid Range',weeks:'Weeks 4–6',color:'#22d3ee',
+    goal:'Build a reliable mid-range game from all 5 spots. The bridge between form and three-point shooting.',
+    pass:'Complete all 5 spots (2/3 from each) in a single round without going back',
+    groups:[
+      {label:'🟢 Opening free throws',drills:[
+        {id:'ft_open',l:'Makes',sub:'10 shots',max:10}
+      ]},
+      {label:'🔵 5-spot mid range (15 ft)',drills:[
+        {id:'spot_lc',l:'Left corner',sub:'3 shots · must make 2/3 to move on',max:3},
+        {id:'spot_lw',l:'Left wing',sub:'3 shots',max:3},
+        {id:'spot_top',l:'Top of key',sub:'3 shots',max:3},
+        {id:'spot_rw',l:'Right wing',sub:'3 shots',max:3},
+        {id:'spot_rc',l:'Right corner',sub:'3 shots',max:3}
+      ]},
+      {label:'🔵 Catch & face up',drills:[
+        {id:'faceup_l',l:'Left wing face up',sub:'Place ball on floor · walk up · square feet · shoot · 10 reps',max:10},
+        {id:'faceup_r',l:'Right wing face up',sub:'Same drill right side · 10 reps',max:10}
+      ]},
+      {label:'🔴 Beat the pro',drills:[
+        {id:'btp',l:'Result',type:'btp'},
+        {id:'btp_score',l:'Your score',max:11}
+      ]},
+      {label:'⭐ Closing free throws',drills:[
+        {id:'ft_close',l:'Makes',sub:'While slightly tired',max:10}
+      ]}
+    ],
+    notes:[
+      {t:'Why mid range before three point',b:'Players who skip mid range and go straight to three-point shooting are always inconsistent. The mid range teaches you to extend your form gradually — your legs need to adapt to generating more power progressively.'},
+      {t:'The 5-spot drill mechanics',b:'If you miss 2/3 at any spot, go back to the previous spot and restart from there. This isn\'t about shooting 15 shots and moving on — it\'s about proving you can make 2/3 consistently before earning the next spot.'},
+      {t:'Catch & face up — why it matters',b:'This simulates receiving a pass. The key is squaring your feet to the basket before you shoot. Most mid-range misses are foot alignment problems not form problems.'},
+      {t:'Beat The Pro — Phase 2 setup',b:'Use the wing spots instead of elbow spots. This starts to extend your range toward three-point territory.'}
+    ]
+  },
+  3:{name:'Three Point',weeks:'Weeks 7–10',color:'#f59e0b',
+    goal:'Extend reliable range to the three-point line from all 5 spots. More leg drive — check your bend if shots fall short.',
+    pass:'3/5 from every arc spot consistently over 3 sessions',
+    groups:[
+      {label:'🟢 Opening free throws',drills:[
+        {id:'ft_open',l:'Makes',sub:'10 shots',max:10}
+      ]},
+      {label:'🔵 5-spot three point',drills:[
+        {id:'three_lc',l:'Left corner 3',sub:'5 shots from left corner (shortest three)',max:5},
+        {id:'three_lw',l:'Left wing 3',sub:'5 shots from left wing',max:5},
+        {id:'three_top',l:'Top of key 3',sub:'5 shots from top of arc',max:5},
+        {id:'three_rw',l:'Right wing 3',sub:'5 shots from right wing',max:5},
+        {id:'three_rc',l:'Right corner 3',sub:'5 shots from right corner',max:5}
+      ]},
+      {label:'🔵 Off-dribble drill',drills:[
+        {id:'pullup_l',l:'One-dribble pull-up left',sub:'One hard dribble toward key · jump stop · shoot from mid range',max:10},
+        {id:'pullup_r',l:'One-dribble pull-up right',sub:'Same right side',max:10}
+      ]},
+      {label:'🔴 Beat the pro',drills:[
+        {id:'btp',l:'Result',type:'btp'},
+        {id:'btp_score',l:'Your score',max:11}
+      ]},
+      {label:'⭐ Closing free throws',drills:[
+        {id:'ft_close',l:'Makes',sub:'While slightly tired',max:10}
+      ]}
+    ],
+    notes:[
+      {t:'Start with the corners',b:'Corner threes are the shortest three-point attempt on the court — about 22 feet vs 23.75 at the top. Always start your 5-spot drill from the corners and work outward. Build confidence at the shortest distance first.'},
+      {t:'Leg drive check',b:'If shots are consistently falling short at the three-point line, your legs are not loading enough. Go back to Phase 1 form shots, focus on bending deeper, and feel the power coming UP through your legs. Your arms just guide the ball.'},
+      {t:'The one-dribble pull-up',b:'The jump stop is everything here. Two feet must land simultaneously before you shoot. A staggered landing means your feet aren\'t set and your shot will be inconsistent. Practice the jump stop without the ball first.'},
+      {t:'Beat The Pro — Phase 3 setup',b:'Move to the three-point arc spots. Pro still starts at 7. Once you\'re winning 3 in a row, make the pro start at 8 or 9.'}
+    ]
+  },
+  4:{name:'Game Speed',weeks:'Weeks 11–14',color:'#a78bfa',
+    goal:'Shoot everything at game speed. No slow setups. Quick catch, quick release, same form. Speed exposes hidden form flaws.',
+    pass:'Win 3 Beat The Pro games in a row + 8+ makes in Rapid Fire 60',
+    groups:[
+      {label:'🟢 Opening free throws',drills:[
+        {id:'ft_open',l:'Makes',sub:'10 shots — same routine every time',max:10}
+      ]},
+      {label:'🔵 Rapid Fire 60',drills:[
+        {id:'rapid_fire',l:'Makes in 60 seconds',sub:'Set timer · shoot from arc · chase rebounds · count makes only',max:20}
+      ]},
+      {label:'🔵 Spot & Sprint',drills:[
+        {id:'spot_sprint',l:'Makes total',sub:'Shoot from spot → sprint to paint → back → next spot · 10 reps per side',max:20}
+      ]},
+      {label:'🔵 Elbow to elbow',drills:[
+        {id:'e2e',l:'Makes total',sub:'Left elbow → sprint → right elbow · 10 reps each · game pace',max:20}
+      ]},
+      {label:'🔴 Beat the pro',drills:[
+        {id:'btp',l:'Result',type:'btp'},
+        {id:'btp_score',l:'Your score',max:11}
+      ]},
+      {label:'⭐ Closing free throws',drills:[
+        {id:'ft_close',l:'Makes',sub:'While physically fatigued',max:10}
+      ]}
+    ],
+    notes:[
+      {t:'Why speed changes everything',b:'Slow practice form breaks down immediately at game speed. This phase intentionally strips away your preparation time so you discover which mechanics are truly automatic and which ones you\'ve been manually managing.'},
+      {t:'Rapid Fire 60 — the main drill',b:'Do not aim for makes initially. Set up your shot properly but move quickly. After 3-4 sessions your pace will naturally increase. Target is 8+ makes. When you hit 11+ consistently you are ready for Phase 5.'},
+      {t:'Spot & Sprint purpose',b:'This simulates catch-and-shoot off a cut. The sprint gets your heart rate up before each shot. Shooting with an elevated heart rate is the closest you can get to fourth-quarter pressure in solo practice.'},
+      {t:'Beat The Pro — Phase 4 setup',b:'Full arc spots at game speed. Pro starts at 8 now — no margin for error. Your three consecutive wins must be at game pace — no slow setups between shots.'}
+    ]
+  },
+  5:{name:'Steph Territory',weeks:'Weeks 15+',color:'#ef4444',
+    goal:'Extend range 2–4 feet beyond the arc. Only here when you\'re hitting 4/5 consistently from standard spots.',
+    pass:'3/5 from logo distance (25–27 ft) consistently',
+    groups:[
+      {label:'🟢 Opening free throws',drills:[
+        {id:'ft_open',l:'Makes',sub:'10 shots',max:10}
+      ]},
+      {label:'🔵 Standard arc warmup',drills:[
+        {id:'standard_3s',l:'5-spot arc total',sub:'5 shots each = 25 total · must be 4/5 each spot before going deep',max:25}
+      ]},
+      {label:'🔵 Stepback threes',drills:[
+        {id:'stepback_l',l:'Stepback left',sub:'Dribble toward basket → one hard stepback → gather → shoot · 5 reps',max:5},
+        {id:'stepback_r',l:'Stepback right',sub:'Same right side · stepback must go directly backward',max:5}
+      ]},
+      {label:'🔵 Logo threes',drills:[
+        {id:'logo_three',l:'Logo three makes',sub:'25–27 ft beyond arc · only after passing standard arc warmup',max:5}
+      ]},
+      {label:'🔴 Rapid Fire 60 — deep',drills:[
+        {id:'rapid_deep',l:'Makes from beyond arc',sub:'60 seconds · shoot from beyond standard arc',max:15}
+      ]},
+      {label:'🔴 Beat the pro',drills:[
+        {id:'btp',l:'Result',type:'btp'},
+        {id:'btp_score',l:'Your score',sub:'Pro starts at 9 now',max:11}
+      ]},
+      {label:'⭐ Closing free throws',drills:[
+        {id:'ft_close',l:'Makes',sub:'While fatigued',max:10}
+      ]}
+    ],
+    notes:[
+      {t:'The Phase 5 prerequisite',b:'If you cannot make 4/5 from standard arc spots do not attempt logo threes. You will ingrain a bad habit of over-reaching and altering your mechanics. Go back to Phase 3 for one session and reload.'},
+      {t:'Stepback mechanics',b:'The stepback must go directly backward — not to the side. A sideways stepback throws off your balance and you\'ll consistently miss in one direction. Feel your weight travel straight back, then gather and rise straight up.'},
+      {t:'Logo threes — the real secret',b:'Steph\'s logo threes work because his form at 27 feet is identical to his form at 22 feet. Extra distance = more leg drive. Same release point. Same follow-through. If you\'re changing your form to get extra distance, you don\'t have the leg strength yet — go back to squats and Phase 3.'},
+      {t:'Beat The Pro — Phase 5 setup',b:'Pro starts at 9. You have no room for consecutive misses. This is intentionally brutal. Two misses in a row means the Pro wins. This replicates being down 2 points with possession — every shot matters.'}
+    ]
+  }
+};
+
+// ══ NAVIGATION ═══════════════════════════════════════════════
+const PAGES=['dash','log','hist','prog','coach'];
+function goPage(name){
+  PAGES.forEach(p=>{
+    document.getElementById('page-'+p).classList.toggle('on',p===name);
+    document.getElementById('nb-'+p).classList.toggle('on',p===name);
+  });
+  if(name==='dash')renderDash();
+  if(name==='hist')renderHist();
+  if(name==='prog')renderProg();
+  if(name==='coach')renderCoach();
+  window.scrollTo(0,0);
+}
+
+// ══ COUNTERS ══════════════════════════════════════════════════
+function inc(k,mx){vl[k]=Math.min(mx,(vl[k]||0)+1);document.getElementById('v-'+k).textContent=vl[k];}
+function dec(k){vl[k]=Math.max(0,(vl[k]||0)-1);document.getElementById('v-'+k).textContent=vl[k];}
+function setFeel(n){feelV=n;document.querySelectorAll('#feel-row .fb').forEach((b,i)=>b.classList.toggle('on',i<n));}
+function setBTP(r){btpV=r;document.getElementById('btp-win').className='tbtn'+(r==='win'?' tw':'');document.getElementById('btp-loss').className='tbtn'+(r==='loss'?' tl':'');}
+
+// ══ RENDER DRILLS ═════════════════════════════════════════════
+function renderDrills(){
+  const ph=parseInt(document.getElementById('log-phase').value);
+  const cfg=PHASES[ph];
+  // reset vals
+  Object.keys(vl).forEach(k=>delete vl[k]);
+  btpV=''; feelV=0;
+  document.querySelectorAll('#feel-row .fb').forEach(b=>b.classList.remove('on'));
+
+  let html='';
+  cfg.groups.forEach(g=>{
+    html+=`<div class="drill-group-head">${g.label}</div><div class="card">`;
+    g.drills.forEach(d=>{
+      vl[d.id]=0;
+      if(d.type==='btp'){
+        html+=`<div class="irow"><div class="ilbl">${d.l}${d.sub?`<span class="isub">${d.sub}</span>`:''}</div>
+          <div class="tog"><button class="tbtn" id="btp-win" onclick="setBTP('win')">Won ✓</button>
+          <button class="tbtn" id="btp-loss" onclick="setBTP('loss')">Lost ✗</button></div></div>`;
+      } else {
+        html+=`<div class="irow"><div class="ilbl">${d.l}${d.sub?`<span class="isub">${d.sub}</span>`:''}</div>
+          <div class="ctr"><button class="cb" onclick="dec('${d.id}')">−</button>
+          <span class="cv" id="v-${d.id}">0</span><span class="cmx">/${d.max}</span>
+          <button class="cb" onclick="inc('${d.id}',${d.max})">+</button></div></div>`;
+      }
+    });
+    html+='</div>';
+  });
+  document.getElementById('drill-area').innerHTML=html;
+}
+
+// ══ SAVE ══════════════════════════════════════════════════════
+function saveSession(){
+  const dateInput=document.getElementById('log-date').value;
+  if(!dateInput){showToast('Pick a date first ⚠️','#ef4444');return;}
+  const [yr,mo,dy]=dateInput.split('-').map(Number);
+  const d=new Date(yr,mo-1,dy);
+  const dateStr=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+  const ph=parseInt(document.getElementById('log-phase').value);
+  const snap={};
+  Object.keys(vl).forEach(k=>snap[k]=vl[k]||0);
+  const entry={
+    id:Date.now(),date:dateStr,dateRaw:dateInput,
+    time:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),
+    phase:ph,...snap,btp:btpV,feel:feelV,
+    notes:document.getElementById('log-notes').value.trim()
+  };
+  S.push(entry);
+  persist();
+  resetForm();
+  updateTopbar();
+  const btn=document.getElementById('save-btn');
+  btn.textContent='✓ Session Saved!';btn.classList.add('done');
+  setTimeout(()=>{btn.textContent='Save Session';btn.classList.remove('done');},2000);
+  showToast('Session logged 🏀');
+}
+
+function resetForm(){
+  Object.keys(vl).forEach(k=>vl[k]=0);
+  btpV='';feelV=0;
+  document.querySelectorAll('#feel-row .fb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('log-notes').value='';
+  renderDrills();
+}
+
+// ══ TOPBAR ════════════════════════════════════════════════════
+function updateTopbar(){
+  if(!S.length)return;
+  const r=S.slice(-5);
+  const avg=r.reduce((s,x)=>s+(((x.ft_open||0)+(x.ft_close||0))/20),0)/r.length;
+  const lv=Math.min(10,parseFloat((4.5+avg*5.5).toFixed(1)));
+  document.getElementById('lv-pill').textContent='Level '+lv;
+  document.getElementById('lv-fill').style.width=Math.max(2,((lv-4.5)/5.5)*100)+'%';
+}
+
+// ══ DASHBOARD ═════════════════════════════════════════════════
+function renderDash(){
+  const ph=S.length?PHASES[S[S.length-1].phase]||PHASES[1]:PHASES[1];
+  const phN=S.length?S[S.length-1].phase:1;
+  document.getElementById('dp-num').textContent=phN;
+  document.getElementById('dp-name').textContent=ph.name;
+  document.getElementById('dp-weeks').textContent=ph.weeks;
+  document.getElementById('dp-goal').textContent=ph.goal;
+  document.getElementById('dp-pass').textContent='Pass: '+ph.pass;
+  document.getElementById('dash-phase-card').style.borderLeft='4px solid '+ph.color;
+
+  const n=S.length;
+  document.getElementById('d-total').textContent=n;
+  document.getElementById('d-streak').textContent=calcStreak()+'🔥';
+  if(n>0){
+    const aFT=(S.reduce((s,x)=>s+(x.ft_open||0),0)/n).toFixed(1);
+    const aFeel=(S.reduce((s,x)=>s+(x.feel||0),0)/n).toFixed(1);
+    document.getElementById('d-ft-avg').textContent=aFT;
+    document.getElementById('d-feel-avg').textContent=aFeel;
+    const last=S[S.length-1];
+    document.getElementById('dash-recent-wrap').style.display='block';
+    document.getElementById('dash-recent-inner').innerHTML=`
+      <div class="mini-row"><span class="mini-lbl">Date</span><span class="mini-val">${last.date}</span></div>
+      <div class="mini-row"><span class="mini-lbl">FT open</span><span class="mini-val" style="color:var(--green)">${last.ft_open||0}/10</span></div>
+      <div class="mini-row"><span class="mini-lbl">FT close</span><span class="mini-val" style="color:var(--purple)">${last.ft_close||0}/10</span></div>
+      <div class="mini-row"><span class="mini-lbl">Form feel</span><span class="mini-val" style="color:${(last.feel||0)>=7?'var(--green)':(last.feel||0)>=4?'var(--acc)':'var(--red)'}">${last.feel||'—'}/10</span></div>
+      <div class="mini-row"><span class="mini-lbl">Beat The Pro</span><span class="mini-val" style="color:${last.btp==='win'?'var(--green)':'var(--red)'}">${last.btp?last.btp.toUpperCase():'—'}</span></div>
+      ${last.notes?`<div class="mini-row"><span class="mini-lbl">Note</span><span class="mini-val" style="font-style:italic;font-size:11px;color:var(--t2)">"${last.notes}"</span></div>`:''}`;
+  }
+}
+
+function calcStreak(){
+  if(!S.length)return 0;
+  const sorted=S.slice().sort((a,b)=>b.id-a.id);
+  if(!sorted[0].dateRaw)return S.length;
+  let streak=1;
+  for(let i=0;i<sorted.length-1;i++){
+    if(!sorted[i].dateRaw||!sorted[i+1].dateRaw){streak++;continue;}
+    const diff=(new Date(sorted[i].dateRaw)-new Date(sorted[i+1].dateRaw))/(864e5);
+    if(diff<=1.5)streak++;else break;
+  }
+  return streak;
+}
+
+// ══ HISTORY ═══════════════════════════════════════════════════
+function renderHist(){
+  const el=document.getElementById('hist-body');
+  if(!S.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📋</div><div class="empty-title">No sessions yet</div><p>Log your first session to see history</p></div>`;return;}
+  const sorted=S.slice().sort((a,b)=>b.id-a.id);
+  el.innerHTML=sorted.map(s=>{
+    const ph=PHASES[s.phase]||PHASES[1];
+    const num=S.findIndex(x=>x.id===s.id)+1;
+    const fc=(s.feel||0)>=7?'var(--green)':(s.feel||0)>=4?'var(--acc)':'var(--red)';
+    const ph_drills=PHASES[s.phase]?.groups||[];
+    const extra=ph_drills.flatMap(g=>g.drills.filter(d=>d.type!=='btp'&&d.id!=='ft_open'&&d.id!=='ft_close'&&d.id!=='btp_score').map(d=>({id:d.id,l:d.l,max:d.max})));
+    const extraHtml=extra.slice(0,3).map(d=>`<div class="mini-row"><span class="mini-lbl">${d.l}</span><span class="mini-val">${s[d.id]||0}/${d.max}</span></div>`).join('');
+    return `<div class="hi">
+      <div class="hi-top">
+        <div class="hi-left">
+          <div class="snum">Session ${num}</div>
+          <div class="sdate">${s.date}</div>
+          <div class="stime">${s.time||''}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:flex-start;">
+          <span class="ph-badge phase-${s.phase}">${ph.name}</span>
+          <button class="del-btn" onclick="delS(${s.id})">✕</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="sb"><div class="sv" style="color:var(--green)">${s.ft_open||0}/10</div><div class="sl">FT open</div></div>
+        <div class="sb"><div class="sv" style="color:var(--purple)">${s.ft_close||0}/10</div><div class="sl">FT close</div></div>
+        <div class="sb"><div class="sv" style="color:${fc}">${s.feel||'—'}/10</div><div class="sl">Feel</div></div>
+        <div class="sb"><div class="sv" style="color:${s.btp==='win'?'var(--green)':'var(--red)'}">${s.btp?s.btp.toUpperCase():'—'}</div><div class="sl">BTP</div></div>
+      </div>
+      ${extraHtml?`<div style="margin-top:8px;">${extraHtml}</div>`:''}
+      ${s.notes?`<div class="hi-note">"${s.notes}"</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function delS(id){S=S.filter(s=>s.id!==id);persist();renderHist();updateTopbar();showToast('Deleted');}
+
+// ══ PROGRESS ══════════════════════════════════════════════════
+function renderProg(){
+  if(!S.length){
+    document.getElementById('prog-stats').innerHTML='<div class="empty" style="grid-column:1/-1">Log sessions to see progress</div>';
+    return;
+  }
+  const aFTO=(S.reduce((s,x)=>s+(x.ft_open||0),0)/S.length).toFixed(1);
+  const aFTC=(S.reduce((s,x)=>s+(x.ft_close||0),0)/S.length).toFixed(1);
+  const wins=S.filter(s=>s.btp==='win').length;
+  const tBTP=S.filter(s=>s.btp).length;
+  const bestFT=Math.max(...S.map(s=>s.ft_open||0));
+  document.getElementById('prog-stats').innerHTML=`
+    <div class="ps"><div class="pv" style="color:var(--green)">${aFTO}</div><div class="pl">Avg FT open</div></div>
+    <div class="ps"><div class="pv" style="color:var(--purple)">${aFTC}</div><div class="pl">Avg FT close</div></div>
+    <div class="ps"><div class="pv">${S.length}</div><div class="pl">Sessions</div></div>
+    <div class="ps"><div class="pv" style="color:var(--acc)">${calcStreak()}🔥</div><div class="pl">Streak</div></div>
+    <div class="ps"><div class="pv" style="color:var(--red)">${bestFT}/10</div><div class="pl">Best FT</div></div>
+    <div class="ps"><div class="pv" style="color:var(--green)">${wins}/${tBTP}</div><div class="pl">BTP wins</div></div>`;
+
+  // Phase breakdown
+  const pCounts={1:0,2:0,3:0,4:0,5:0};
+  S.forEach(s=>pCounts[s.phase]=(pCounts[s.phase]||0)+1);
+  document.getElementById('phase-prog').innerHTML=[1,2,3,4,5].map(p=>{
+    const ph=PHASES[p];
+    return `<div class="pp-row"><div class="pp-dot" style="background:${ph.color}"></div>
+      <div class="pp-name">${ph.name}</div>
+      <div class="pp-count">${pCounts[p]} session${pCounts[p]!==1?'s':''}</div></div>`;
+  }).join('');
+
+  const rec=S.slice().sort((a,b)=>a.id-b.id).slice(-10);
+  const mkBar=(fn,col,id)=>{
+    document.getElementById(id).innerHTML=rec.map(s=>{
+      const v=fn(s),pct=Math.round(v*100);
+      const sd=s.dateRaw?s.dateRaw.slice(5).replace('-','/'):(s.date.split(',')[0]||'').slice(-5);
+      return `<div class="bar-row"><div class="bd">${sd}</div><div class="bbg"><div class="bfill" style="width:${pct}%;background:${col};"></div></div><div class="bval" style="color:${col}">${Math.round(v*10)}/10</div></div>`;
+    }).join('');
+  };
+  mkBar(s=>(s.ft_open||0)/10,'#22c55e','chart-fto');
+  mkBar(s=>(s.ft_close||0)/10,'#a78bfa','chart-ftc');
+  mkBar(s=>(s.feel||0)/10,'#f59e0b','chart-feel');
+}
+
+// ══ COACH ═════════════════════════════════════════════════════
+const TIPS={
+  short:{icon:'📉',title:'Shots falling short',items:[
+    {t:'Legs are not loading enough',b:'This is the number one reason for short shots. Your arm should barely be doing any work — the power comes from bending deep and driving UP through your legs. If you\'re straining your arm to reach the rim, your legs aren\'t doing their job.'},
+    {t:'Your release point is too low',b:'Release the ball at the TOP of your jump — not on the way up, not as you\'re coming down. At the peak. Releasing early kills both distance and arc. Think: reach up toward the sky before you let go.'},
+    {t:'Your grip is too tight',b:'A tight grip prevents the wrist snap that adds both distance and backspin. Hold the ball loosely until the moment of contact — then snap. A relaxed grip generates more power, not less.'},
+    {t:'Drill fix — go back to form shots',b:'Stand 3 feet from the basket. One hand only. Focus on feeling the leg drive push you up and the wrist snap the ball forward. Once you feel the pop from your legs, take one step back and repeat. Build the distance gradually.'}
+  ]},
+  'left-right':{icon:'↔️',title:'Missing left or right',items:[
+    {t:'Elbow is flaring out (most common cause)',b:'If shots consistently miss to the side, your shooting elbow is not under the ball. It\'s flaring out to the side like a chicken wing. Film yourself from the front — your elbow should form a straight L-shape pointing at the basket, not out to the side.'},
+    {t:'Guide hand is pushing',b:'Your non-shooting hand is only supposed to balance the ball — it should fall away completely at the moment of release. If it\'s actively pushing or pressing against the ball, it\'s steering the shot sideways. Check where your guide hand goes after release.'},
+    {t:'Feet are not square to the basket',b:'Your feet need to point toward the basket before you shoot. If you\'re shooting off a pivot or without squaring up, your shot will be aligned to wherever your body was facing, not the basket.'},
+    {t:'Follow-through check',b:'Your index finger should point directly at the center of the basket after the ball leaves your hand. If your follow-through is pointing left or right, that\'s exactly where your shot is going. Hold the follow-through after every single rep until this is fixed.'}
+  ]},
+  'ft-bad':{icon:'🎯',title:'Free throws are off',items:[
+    {t:'Your routine is inconsistent',b:'Before every free throw you need an identical routine — the same number of dribbles, the same breath, the same moment of focus on the back of the rim. A consistent routine creates a consistent shot. No routine = different mechanics every time.'},
+    {t:'You\'re thinking about the outcome',b:'The only thought allowed at the line is your next mechanical action. Not "I need to make this" — that thought tightens muscles. Your only job is to execute the routine. The ball goes in as a result of correct mechanics, not willpower.'},
+    {t:'You\'re shooting on the way down',b:'Free throw mechanics often break at the release point when under pressure. Make sure you\'re still releasing at the TOP of your rise, not as you\'re settling back down. Under pressure, players rush the release.'},
+    {t:'Drill fix — Closing FT emphasis',b:'End every practice session with 10 free throws while physically tired. Shooting while fatigued trains you to maintain mechanics when your body doesn\'t feel fresh. This is the closest solo practice gets to game-time free throw pressure.'}
+  ]},
+  flat:{icon:'🏹',title:'No arc on the shot',items:[
+    {t:'Your release point is too low',b:'Low arc comes from releasing the ball when your hand is still at eye level or lower. You need to push the ball UP toward the basket, not forward. Think about reaching toward the ceiling before the ball leaves your hand.'},
+    {t:'You\'re shooting forward not upward',b:'The ball should travel in a rainbow arc — up and then down through the rim. If you\'re pushing the ball straight at the basket it will hit the front of the rim. Aim for the BACK of the rim and let the arc do the work.'},
+    {t:'Wrist snap is not engaging',b:'The wrist snap at contact is what creates backspin and arc. Hold the ball loosely, then snap the wrist sharply at release — your hand should end up facing the floor with fingers pointing down after the follow-through. No wrist snap = flat shot.'},
+    {t:'Drill fix — one-hand bank shots',b:'Stand at 45 degrees from the basket, 5 feet away. Use the backboard. Shoot with one hand aiming to hit the top corner of the box on the backboard. This forces you to put arc on the shot or it won\'t go in. 20 reps per side.'}
+  ]},
+  choppy:{icon:'⚙️',title:'Form feels choppy or mechanical',items:[
+    {t:'You have a hitch or pause in your motion',b:'The bend-gather-rise-release must be ONE continuous wave. Any pause or double-motion breaks the rhythm. If you can feel yourself stopping at the bottom of your dip before rising, that\'s the hitch. It needs to flow from bend to release without any pause.'},
+    {t:'You\'re thinking about mechanics instead of feeling them',b:'When form feels mechanical it means the mechanics aren\'t automatic yet. The fix isn\'t to think harder — it\'s to go back to form shots at 3 feet and make the motion feel natural at that distance before extending range.'},
+    {t:'You\'re gripping too hard throughout the motion',b:'A tight grip creates tension in your arm that translates to choppy, stiff mechanics. The grip should be loose for the entire motion and firm only at the split second of release. Consciously loosen your grip before each shot.'},
+    {t:'Drill fix — slow motion form shots',b:'At 3 feet from the basket, shoot in deliberate slow motion. Feel each part of the motion connect to the next. Slow down until it feels smooth, then gradually speed up while keeping the fluidity. Speed should be the last thing you add, not the first.'}
+  ]},
+  mental:{icon:'🧠',title:'Nothing is going in today',items:[
+    {t:'This is completely normal — accept it first',b:'Every player at every level has sessions where nothing goes in. Steph Curry has missed 8 consecutive threes in NBA games. The difference is he kept firing. A bad session does not mean regression — it means your brain is processing improvements at a deeper level.'},
+    {t:'Go back to 5 feet and rebuild',b:'When shots aren\'t falling, move to 3 feet and shoot form shots until you make 10 in a row with perfect mechanics. You are reminding your body what a good shot feels like. Build outward from there slowly.'},
+    {t:'Use the one-point rule',b:'Every missed shot is deleted from your memory the moment the ball hits the rim. Your only job is the next shot. Not your percentage today. Not how your last three went. Only the next shot. This single mental habit separates good shooters from great ones.'},
+    {t:'Log the session and leave',b:'Don\'t keep shooting past your 20 minutes trying to "fix" a bad day. Bad days are part of the process. Log your numbers, note "off day" in the notes, and leave. Your brain will process it overnight and tomorrow will often be better.'}
+  ]},
+  'elbows-off':{icon:'💪',title:'Missing elbow shots',items:[
+    {t:'Feet are not square before the shot',b:'At the elbow, it\'s easy to arrive slightly at an angle. Your feet must point directly at the basket before you shoot — not just your body, specifically your feet. Many elbow misses are just an alignment issue caught easily on film.'},
+    {t:'Elbow drop on mid-range shots',b:'Some players develop a habit of dropping their shooting elbow on mid-range shots because they think they need more power from the arm. Drop the elbow = miss left or right consistently. Keep the L-shape elbow under the ball regardless of distance.'},
+    {t:'Not using the Pass/Fail approach',b:'The 5-spot drill requires 2/3 to advance. If you\'re shooting 10 shots per spot without applying this rule, you\'re not giving yourself real feedback. Miss 2/3 from the left wing = stay there until you make 2/3. The requirement is the teaching.'},
+    {t:'Drill fix — walk-up catch and face-up',b:'Place the ball at the left elbow. Walk up to it from 10 feet away. Square your feet. Set your form. Shoot. This deliberate preparation builds the habit of arriving squared up automatically, which you can then speed up over time.'}
+  ]},
+  'three-short':{icon:'🌐',title:'Can\'t reach the three point line',items:[
+    {t:'Legs are not loaded enough',b:'From mid range to three point requires noticeably more leg bend before the shot. Most players who can\'t reach the arc have shallow knee bend. Go back to Phase 1 form shots and focus specifically on bending much deeper than feels natural. Feel the spring.'},
+    {t:'Your body is not in the Phase 3 prerequisite',b:'You should be making 7/10 from both elbows consistently before attempting arc threes. If you\'re in Phase 2 still, that\'s correct — don\'t force Phase 3 range until the Phase 2 pass requirements are met. Early range attempts ingrain bad habits.'},
+    {t:'You\'re using arm strength to compensate',b:'When you reach for extra distance using your arm instead of your legs, your release point drops and your mechanics change. The shot should feel exactly the same as mid range — just with more leg power underneath it. If it feels different, it\'s a leg problem not a form problem.'},
+    {t:'Drill fix — step-back mid range',b:'Shoot from your mid-range spot. Make 3 in a row. Take one large step backward. Make 3 in a row from there. Step back again. Keep going. This progressive extension teaches your legs to gradually produce more power while keeping the same mechanics.'}
+  ]}
+};
+
+const FORM_KEYS=[
+  {icon:'🦶',t:'Stance & balance',b:'Feet shoulder-width apart. Shooting foot (right if right-handed) half a shoe-length forward. Knees slightly bent, weight on balls of feet. Feel loaded like a spring, not flat-footed. Steph\'s feet land in nearly the exact same spot on every single shot — that\'s how consistent his base is.'},
+  {icon:'🤲',t:'Grip — the most overlooked part',b:'Shooting hand under the ball with fingers spread. Space between palm and ball — you should be able to slide a pencil underneath. Guide hand on the side only — never pushing. Ball starts at chin/eye level, not at hip. Hold LOOSE throughout the entire motion and firm only at the split second of release.'},
+  {icon:'💪',t:'Elbow alignment',b:'Shooting elbow directly under the ball — not flaring out. Your arm from shoulder to wrist makes an L-shape pointing at the basket. A flaring elbow (chicken wing) is the single most common form flaw in recreational players and the direct cause of left/right misses. Film yourself from the front to check this.'},
+  {icon:'🦵',t:'Leg drive — where all power comes from',b:'ALL power comes from your legs, not your arms. Bend deep, then drive UP through your legs as you shoot. Your arms only guide the ball. If you\'re straining your arm to get distance, your legs aren\'t loading enough. Steph barely flicks his wrist hard because his legs generate so much power the ball simply floats there.'},
+  {icon:'🫳',t:'Release & wrist snap',b:'Release at the PEAK of your jump — not on the way up, not coming down. At the peak. Then wrist snaps sharply forward and down. Index finger and middle finger are the last things to touch the ball. Finish with wrist broken forward like reaching into a high cookie jar. Hold this position until the ball hits the net — never drop the follow-through early.'},
+  {icon:'👁️',t:'Eyes — where to look',b:'Lock on the back of the rim before you catch the ball — not after. Your eyes should be on the target the entire time, not watching your own shot flight. Aim for the BACK of the rim. Shots that go long usually go in. Shots that go short never do. Steph uses the back of the rim as his aiming point on every shot.'},
+  {icon:'🔄',t:'One fluid motion — no hitch',b:'The bend-gather-rise-release is ONE continuous wave starting from your feet and ending at your fingertips. No pause at the bottom. No double-pump. No hitch. Any stopping motion kills rhythm and adds time to your release — which against a defender means a blocked shot. Think of a wave, not a machine.'}
+];
+
+function renderCoach(){
+  // Smart tip based on data
+  const box=document.getElementById('smart-tip-box');
+  if(S.length>=2){
+    const last=S[S.length-1];
+    let tips=[];
+    if((last.ft_open||0)<5)tips.push('Your last FT open was '+last.ft_open+'/10 — tap "Free throws are off" above for specific fixes.');
+    if((last.feel||0)<=3)tips.push('Form feel was '+last.feel+'/10 last session. Check "Form feels choppy" above and go back to form shots at 3 feet today.');
+    if(last.btp==='loss'&&(last.btp_score||0)<4)tips.push('You scored only '+last.btp_score+' vs The Pro. The pressure is exposing form issues — start today\'s session with extra form shots.');
+    if((last.ft_close||0)<(last.ft_open||0)-3)tips.push('Closing FTs were '+(last.ft_close||0)+', opening were '+(last.ft_open||0)+'. Big drop under fatigue means your form isn\'t fully automatic yet. Phase 1 form shots priority today.');
+    if(tips.length){
+      box.innerHTML=`<div class="smart-tip"><div class="smart-tip-head">Coach says — based on your last session</div><div class="smart-tip-body">${tips.join('<br><br>')}</div></div>`;
+    } else {
+      box.innerHTML=`<div class="smart-tip"><div class="smart-tip-head">Looking good</div><div class="smart-tip-body">Last session numbers look solid. Keep your form shots as the daily foundation and push your pass requirement today.</div></div>`;
+    }
+  } else {
+    box.innerHTML='';
+  }
+
+  // Phase notes
+  showPhaseNotes(1,document.querySelector('.chtab'));
+
+  // Form keys
+  document.getElementById('form-keys').innerHTML=FORM_KEYS.map((k,i)=>`
+    <div class="form-key">
+      <div class="fk-head" onclick="toggleFK(${i})">
+        <span class="fk-icon">${k.icon}</span>
+        <span class="fk-title">${k.t}</span>
+        <span class="fk-arrow" id="fka-${i}">›</span>
+      </div>
+      <div class="fk-body" id="fkb-${i}">${k.b}</div>
+    </div>`).join('');
+}
+
+function showTip(key){
+  const t=TIPS[key];
+  if(!t)return;
+  const panel=document.getElementById('tip-panel');
+  document.getElementById('tip-panel-icon').textContent=t.icon;
+  document.getElementById('tip-panel-title').textContent=t.title;
+  document.getElementById('tip-panel-body').innerHTML=t.items.map((item,i)=>`
+    <div class="tip-item">
+      <div class="tip-num">${i+1}</div>
+      <div class="tip-text"><strong>${item.t}</strong><br>${item.b}</div>
+    </div>`).join('');
+  panel.classList.add('on');
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function closeTip(){document.getElementById('tip-panel').classList.remove('on');}
+
+function toggleFK(i){
+  document.getElementById('fkb-'+i).classList.toggle('open');
+  document.getElementById('fka-'+i).classList.toggle('open');
+}
+
+function showPhaseNotes(n,el){
+  document.querySelectorAll('.chtab').forEach(b=>b.classList.remove('on'));
+  if(el)el.classList.add('on');
+  const ph=PHASES[n];
+  document.getElementById('phase-notes-card').innerHTML=`
+    <div class="card-title" style="color:${ph.color};margin-bottom:4px;">${ph.name}</div>
+    <div class="card-sub">${ph.goal}</div>
+    ${ph.notes.map(n=>`<div style="margin-bottom:12px;"><div style="font-size:13px;font-weight:600;margin-bottom:4px;color:var(--t1)">${n.t}</div><div style="font-size:12px;color:var(--t2);line-height:1.6;">${n.b}</div></div>`).join('')}
+    <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.15);border-radius:var(--rsm);padding:10px 12px;font-size:12px;color:var(--acc);">Pass to next phase: ${ph.pass}</div>`;
+}
+
+// ══ TOAST ════════════════════════════════════════════════════
+function showToast(msg,bg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.background=bg||'var(--green)';
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ══ INIT ════════════════════════════════════════════════════
+load();
+updateTopbar();
+renderDash();
+renderDrills();
+const td=new Date(),y=td.getFullYear(),mo=String(td.getMonth()+1).padStart(2,'0'),dy=String(td.getDate()).padStart(2,'0');
+document.getElementById('log-date').value=`${y}-${mo}-${dy}`;
+</script>
+</body>
+</html>
